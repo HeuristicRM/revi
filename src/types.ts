@@ -1,6 +1,14 @@
 export type Severity = "low" | "medium" | "high" | "critical";
 export type ProviderName = "openrouter" | "mock";
 export type AgentKind = "review" | "qa";
+export type OpenRouterProviderSort = "price" | "throughput" | "latency";
+
+export type OpenRouterMaxPrice = {
+  prompt?: number | undefined;
+  completion?: number | undefined;
+  request?: number | undefined;
+  image?: number | undefined;
+};
 
 export type JsonSchema = {
   type: "object";
@@ -88,6 +96,10 @@ export type QaResult = {
 export type AppConfig = {
   provider: ProviderName;
   model: string;
+  openrouter: {
+    providerSort?: OpenRouterProviderSort | undefined;
+    maxPrice?: OpenRouterMaxPrice | undefined;
+  };
   failOn: Severity;
   maxDiffBytes: number;
   review: {

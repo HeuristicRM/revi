@@ -1,4 +1,11 @@
-import type { JsonSchema, ModelProvider, ModelRequest, ModelResponse } from "../types.js";
+import type {
+  JsonSchema,
+  ModelProvider,
+  ModelRequest,
+  ModelResponse,
+  OpenRouterMaxPrice,
+  OpenRouterProviderSort,
+} from "../types.js";
 
 type OpenRouterUsage = {
   prompt_tokens?: number;
@@ -28,6 +35,8 @@ export type OpenRouterProviderOptions = {
   appTitle?: string;
   httpReferer?: string;
   endpoint?: string;
+  providerSort?: OpenRouterProviderSort | undefined;
+  maxPrice?: OpenRouterMaxPrice | undefined;
 };
 
 export class OpenRouterProvider implements ModelProvider {
@@ -36,6 +45,8 @@ export class OpenRouterProvider implements ModelProvider {
   private readonly appTitle: string;
   private readonly httpReferer: string | undefined;
   private readonly endpoint: string;
+  private readonly providerSort: OpenRouterProviderSort | undefined;
+  private readonly maxPrice: OpenRouterMaxPrice | undefined;
 
   constructor(options: OpenRouterProviderOptions = {}) {
     const apiKey = options.apiKey ?? process.env.OPENROUTER_API_KEY;
@@ -47,6 +58,8 @@ export class OpenRouterProvider implements ModelProvider {
     this.appTitle = options.appTitle ?? "Revi";
     this.httpReferer = options.httpReferer ?? process.env.OPENROUTER_HTTP_REFERER;
     this.endpoint = options.endpoint ?? "https://openrouter.ai/api/v1/chat/completions";
+    this.providerSort = options.providerSort;
+    this.maxPrice = options.maxPrice;
   }
 
   async completeJson<T>(request: ModelRequest): Promise<ModelResponse<T>> {
@@ -59,9 +72,11 @@ export class OpenRouterProvider implements ModelProvider {
         temperature: request.temperature ?? 0.1,
         max_tokens: request.maxTokens ?? 3000,
         response_format: jsonSchemaFormat(request.schemaName, request.schema),
-        provider: {
-          require_parameters: true,
-        },
+        provider: providerPreferences({
+          requireParameters: true,
+          sort: this.providerSort,
+          maxPrice: this.maxPrice,
+        }),
       }),
     });
 
@@ -109,6 +124,26 @@ export class OpenRouterProvider implements ModelProvider {
 
     return headers;
   }
+}
+
+export function providerPreferences(options: {
+  requireParameters: boolean;
+  sort?: OpenRouterProviderSort | undefined;
+  maxPrice?: OpenRouterMaxPrice | undefined;
+}): Record<string, unknown> {
+  const preferences: Record<string, unknown> = {
+    require_parameters: options.requireParameters,
+  };
+
+  if (options.sort) {
+    preferences.sort = options.sort;
+  }
+
+  if (options.maxPrice && Object.keys(options.maxPrice).length > 0) {
+    preferences.max_price = options.maxPrice;
+  }
+
+  return preferences;
 }
 
 function jsonSchemaFormat(name: string, schema: JsonSchema): unknown {
