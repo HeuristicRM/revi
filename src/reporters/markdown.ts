@@ -1,4 +1,10 @@
-import type { Finding, QaResult, ReviewResult, StaticAnalysisResult } from "../types.js";
+import type {
+  Finding,
+  QaResult,
+  ReviewContextPack,
+  ReviewResult,
+  StaticAnalysisResult,
+} from "../types.js";
 
 export function renderReviewMarkdown(result: ReviewResult): string {
   return [
@@ -10,11 +16,29 @@ export function renderReviewMarkdown(result: ReviewResult): string {
     "",
     result.summary,
     "",
+    renderContextPack(result.contextPack),
+    "",
     renderStaticAnalysis(result.staticAnalysis ?? []),
     "",
     renderFindings("Findings", result.findings),
     renderList("Test Gaps", result.testGaps),
   ].join("\n");
+}
+
+function renderContextPack(contextPack: ReviewContextPack | undefined): string {
+  if (!contextPack) {
+    return "## Context Used\n\nNone.";
+  }
+
+  return [
+    "## Context Used",
+    "",
+    `Changed files: ${contextPack.changedFiles.length}`,
+    `Guidance docs: ${contextPack.documents.map((document) => `\`${document.path}\``).join(", ") || "none"}`,
+    contextPack.pullRequest?.title ? `PR title: ${contextPack.pullRequest.title}` : undefined,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function renderStaticAnalysis(results: StaticAnalysisResult[]): string {

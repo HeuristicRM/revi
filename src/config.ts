@@ -22,6 +22,19 @@ const configSchema = z.object({
       base: z.string().min(1).optional(),
       include: z.array(z.string()).default(["**/*"]),
       exclude: z.array(z.string()).default(["package-lock.json", "dist/**", "coverage/**"]),
+      context: z
+        .object({
+          enabled: z.boolean().default(true),
+          maxBytes: z.number().int().positive().default(60_000),
+          documents: z
+            .array(z.string())
+            .default(["README.md", "AGENTS.md", "CONTRIBUTING.md", "CODEOWNERS"]),
+        })
+        .default({
+          enabled: true,
+          maxBytes: 60_000,
+          documents: ["README.md", "AGENTS.md", "CONTRIBUTING.md", "CODEOWNERS"],
+        }),
       staticAnalysis: z
         .object({
           enabled: z.boolean().default(true),
@@ -33,6 +46,11 @@ const configSchema = z.object({
     .default({
       include: ["**/*"],
       exclude: ["package-lock.json", "dist/**", "coverage/**"],
+      context: {
+        enabled: true,
+        maxBytes: 60_000,
+        documents: ["README.md", "AGENTS.md", "CONTRIBUTING.md", "CODEOWNERS"],
+      },
       staticAnalysis: { enabled: true, autoDetect: true, commands: [] },
     }),
   qa: z
@@ -76,6 +94,10 @@ function applyEnv(config: AppConfig): AppConfig {
       base: expandEnv(config.review.base),
       include: config.review.include.map(expandEnv),
       exclude: config.review.exclude.map(expandEnv),
+      context: {
+        ...config.review.context,
+        documents: config.review.context.documents.map(expandEnv),
+      },
       staticAnalysis: {
         ...config.review.staticAnalysis,
         commands: config.review.staticAnalysis.commands.map((command) => ({

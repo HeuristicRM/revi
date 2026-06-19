@@ -8,6 +8,11 @@
     "base": "origin/main",
     "include": ["**/*"],
     "exclude": ["bun.lock", "package-lock.json", "dist/**", "coverage/**"],
+    "context": {
+      "enabled": true,
+      "maxBytes": 60000,
+      "documents": ["README.md", "AGENTS.md", "CONTRIBUTING.md", "CODEOWNERS"]
+    },
     "staticAnalysis": {
       "enabled": true,
       "autoDetect": true,
