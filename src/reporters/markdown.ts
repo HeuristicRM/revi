@@ -76,7 +76,7 @@ function renderFindings(title: string, findings: Finding[]): string {
         ? ` (${finding.file}${finding.line ? `:${finding.line}` : ""})`
         : "";
       return [
-        `### ${index + 1}. [${finding.severity}] ${finding.title}${location}`,
+        `### ${index + 1}. [${finding.severity}, ${Math.round(finding.confidence * 100)}%] ${finding.title}${location}`,
         "",
         `**Evidence:** ${finding.evidence}`,
         "",

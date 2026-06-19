@@ -17,6 +17,8 @@ The first version is a TypeScript CLI with two commands:
 
 PR review is deterministic-first: Revi auto-detects `typecheck` and `lint` scripts from `package.json`, runs them before the model, includes their output in the PR report, and fails CI on required static-analysis failures. OpenRouter is then used through its OpenAI-compatible chat completions API and JSON-schema `response_format` for reasoning over the diff and deterministic evidence.
 
+AI findings are signal-gated before they reach the PR. Each finding includes confidence, low-confidence findings are suppressed into review notes, and comment volume is capped so reviewers only see the best-supported issues first.
+
 ## Quick Start
 
 ```bash
@@ -61,6 +63,10 @@ Create `revi.config.json` at the repository root:
   "review": {
     "base": "origin/main",
     "exclude": ["bun.lock", "package-lock.json", "dist/**"],
+    "signal": {
+      "minConfidence": 0.72,
+      "maxFindings": 5
+    },
     "staticAnalysis": {
       "enabled": true,
       "autoDetect": true,
