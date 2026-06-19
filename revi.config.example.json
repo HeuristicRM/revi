@@ -1,0 +1,33 @@
+{
+  "$schema": "./schema/revi.schema.json",
+  "provider": "openrouter",
+  "model": "~openai/gpt-latest",
+  "failOn": "high",
+  "maxDiffBytes": 180000,
+  "review": {
+    "base": "origin/main",
+    "include": ["**/*"],
+    "exclude": ["bun.lock", "package-lock.json", "dist/**", "coverage/**"],
+    "staticAnalysis": {
+      "enabled": true,
+      "autoDetect": true,
+      "commands": [
+        {
+          "name": "dead-code",
+          "command": "bunx knip --production",
+          "timeoutMs": 120000,
+          "required": false
+        }
+      ]
+    }
+  },
+  "qa": {
+    "command": "bun test",
+    "url": "${PREVIEW_URL}",
+    "timeoutMs": 600000
+  },
+  "github": {
+    "comment": true,
+    "summary": true
+  }
+}
