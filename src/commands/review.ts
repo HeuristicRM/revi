@@ -5,6 +5,7 @@ import { collectDiff, type DiffContext } from "../git.js";
 import { publishGithubOutput } from "../github.js";
 import { createProvider } from "../providers/index.js";
 import { renderReviewMarkdown } from "../reporters/markdown.js";
+import { applyReviewSignalPolicy } from "../review-policy.js";
 import { highestSeverity, meetsThreshold } from "../severity.js";
 import {
   hasRequiredStaticFailure,
@@ -54,12 +55,13 @@ export function reviewCommand(): Command {
         ? []
         : planStaticAnalysis(config.review.staticAnalysis);
       const staticAnalysis = await runStaticAnalysis(staticAnalysisCommands);
-      const result = await runReview({
+      const rawResult = await runReview({
         provider,
         model: options.model ?? config.model,
         diff,
         staticAnalysis,
       });
+      const result = applyReviewSignalPolicy(rawResult, config.review.signal);
       const deterministicBlock = hasRequiredStaticFailure(staticAnalysis);
       result.staticAnalysis = staticAnalysis;
       if (deterministicBlock) {

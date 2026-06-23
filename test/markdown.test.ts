@@ -7,12 +7,21 @@ describe("markdown reporters", () => {
       summary: "Looks okay.",
       risk: "low",
       shouldBlock: false,
-      findings: [],
+      findings: [
+        {
+          severity: "high",
+          confidence: 0.87,
+          title: "Real issue",
+          evidence: "Evidence",
+          recommendation: "Fix",
+        },
+      ],
       testGaps: [],
     });
 
     expect(markdown).toContain("<!-- revi:review -->");
     expect(markdown).toContain("Looks okay.");
+    expect(markdown).toContain("[high, 87%]");
   });
 
   it("renders QA result", () => {

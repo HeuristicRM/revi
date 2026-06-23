@@ -22,6 +22,12 @@ const configSchema = z.object({
       base: z.string().min(1).optional(),
       include: z.array(z.string()).default(["**/*"]),
       exclude: z.array(z.string()).default(["package-lock.json", "dist/**", "coverage/**"]),
+      signal: z
+        .object({
+          minConfidence: z.number().min(0).max(1).default(0.72),
+          maxFindings: z.number().int().positive().default(5),
+        })
+        .default({ minConfidence: 0.72, maxFindings: 5 }),
       staticAnalysis: z
         .object({
           enabled: z.boolean().default(true),
@@ -33,6 +39,7 @@ const configSchema = z.object({
     .default({
       include: ["**/*"],
       exclude: ["package-lock.json", "dist/**", "coverage/**"],
+      signal: { minConfidence: 0.72, maxFindings: 5 },
       staticAnalysis: { enabled: true, autoDetect: true, commands: [] },
     }),
   qa: z

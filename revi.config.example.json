@@ -8,6 +8,10 @@
     "base": "origin/main",
     "include": ["**/*"],
     "exclude": ["bun.lock", "package-lock.json", "dist/**", "coverage/**"],
+    "signal": {
+      "minConfidence": 0.72,
+      "maxFindings": 5
+    },
     "staticAnalysis": {
       "enabled": true,
       "autoDetect": true,

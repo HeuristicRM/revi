@@ -10,6 +10,12 @@ const findingSchema = {
   type: "object",
   properties: {
     severity,
+    confidence: {
+      type: "number",
+      minimum: 0,
+      maximum: 1,
+      description: "How well the finding is supported by supplied evidence.",
+    },
     title: {
       type: "string",
       description: "Short, concrete issue title.",
@@ -31,7 +37,7 @@ const findingSchema = {
       description: "Actionable fix or verification step.",
     },
   },
-  required: ["severity", "title", "evidence", "recommendation"],
+  required: ["severity", "confidence", "title", "evidence", "recommendation"],
   additionalProperties: false,
 };
 

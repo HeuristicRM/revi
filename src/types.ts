@@ -45,6 +45,7 @@ export type ModelProvider = {
 
 export type Finding = {
   severity: Severity;
+  confidence: number;
   title: string;
   file?: string;
   line?: number;
@@ -94,6 +95,10 @@ export type AppConfig = {
     base?: string | undefined;
     include: string[];
     exclude: string[];
+    signal: {
+      minConfidence: number;
+      maxFindings: number;
+    };
     staticAnalysis: {
       enabled: boolean;
       autoDetect: boolean;
