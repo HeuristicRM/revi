@@ -2,6 +2,13 @@
   "$schema": "./schema/revi.schema.json",
   "provider": "openrouter",
   "model": "~openai/gpt-latest",
+  "openrouter": {
+    "providerSort": "price",
+    "maxPrice": {
+      "prompt": 1,
+      "completion": 3
+    }
+  },
   "failOn": "high",
   "maxDiffBytes": 180000,
   "review": {

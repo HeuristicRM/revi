@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { AppConfig } from "./types.js";
 
 const severitySchema = z.enum(["low", "medium", "high", "critical"]);
+const openRouterProviderSortSchema = z.enum(["price", "throughput", "latency"]);
 
 const staticAnalysisCommandSchema = z.object({
   name: z.string().min(1),
@@ -15,6 +16,19 @@ const staticAnalysisCommandSchema = z.object({
 const configSchema = z.object({
   provider: z.enum(["openrouter", "mock"]).default("openrouter"),
   model: z.string().min(1).default("~openai/gpt-latest"),
+  openrouter: z
+    .object({
+      providerSort: openRouterProviderSortSchema.optional(),
+      maxPrice: z
+        .object({
+          prompt: z.number().positive().optional(),
+          completion: z.number().positive().optional(),
+          request: z.number().positive().optional(),
+          image: z.number().positive().optional(),
+        })
+        .optional(),
+    })
+    .default({}),
   failOn: severitySchema.default("high"),
   maxDiffBytes: z.number().int().positive().default(180_000),
   review: z
@@ -71,6 +85,13 @@ function applyEnv(config: AppConfig): AppConfig {
   return {
     ...config,
     model: process.env.REVI_MODEL || config.model,
+    openrouter: {
+      ...config.openrouter,
+      providerSort: openRouterProviderSortSchema
+        .optional()
+        .parse(process.env.REVI_OPENROUTER_PROVIDER_SORT ?? config.openrouter.providerSort),
+      maxPrice: applyOpenRouterMaxPriceEnv(config.openrouter.maxPrice),
+    },
     review: {
       ...config.review,
       base: expandEnv(config.review.base),
@@ -90,6 +111,37 @@ function applyEnv(config: AppConfig): AppConfig {
       url: expandEnv(config.qa.url),
     },
   };
+}
+
+function applyOpenRouterMaxPriceEnv(
+  maxPrice: AppConfig["openrouter"]["maxPrice"],
+): AppConfig["openrouter"]["maxPrice"] {
+  return compactMaxPrice({
+    ...maxPrice,
+    prompt: numberFromEnv("REVI_OPENROUTER_MAX_PROMPT_PRICE", maxPrice?.prompt),
+    completion: numberFromEnv("REVI_OPENROUTER_MAX_COMPLETION_PRICE", maxPrice?.completion),
+    request: numberFromEnv("REVI_OPENROUTER_MAX_REQUEST_PRICE", maxPrice?.request),
+    image: numberFromEnv("REVI_OPENROUTER_MAX_IMAGE_PRICE", maxPrice?.image),
+  });
+}
+
+function numberFromEnv(name: string, fallback: number | undefined): number | undefined {
+  const value = process.env[name];
+  return value ? Number(value) : fallback;
+}
+
+function compactMaxPrice(
+  maxPrice: AppConfig["openrouter"]["maxPrice"],
+): AppConfig["openrouter"]["maxPrice"] {
+  if (!maxPrice) {
+    return undefined;
+  }
+
+  const compact = Object.fromEntries(
+    Object.entries(maxPrice).filter(([, value]) => typeof value === "number"),
+  ) as AppConfig["openrouter"]["maxPrice"];
+
+  return compact && Object.keys(compact).length > 0 ? compact : undefined;
 }
 
 function expandEnv<T extends string | undefined>(value: T): T {

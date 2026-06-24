@@ -89,6 +89,9 @@ Environment variables override config values:
 
 - `OPENROUTER_API_KEY`: required for live model calls.
 - `REVI_MODEL`: OpenRouter model slug or alias.
+- `REVI_OPENROUTER_PROVIDER_SORT`: `price`, `throughput`, or `latency`.
+- `REVI_OPENROUTER_MAX_PROMPT_PRICE`: maximum prompt token price per million.
+- `REVI_OPENROUTER_MAX_COMPLETION_PRICE`: maximum completion token price per million.
 - `REVI_GITHUB_TOKEN` or `GITHUB_TOKEN`: enables PR comments.
 
 ## Development

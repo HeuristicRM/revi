@@ -37,7 +37,9 @@ export function qaCommand(): Command {
     .action(async (options: QaCommandOptions) => {
       const config = loadConfig(options.config);
       const providerName = options.provider ?? config.provider;
-      const provider = createProvider(providerName, Boolean(options.dryRun));
+      const provider = createProvider(providerName, Boolean(options.dryRun), {
+        openrouter: config.openrouter,
+      });
       const command = options.command ?? config.qa.command;
       const timeoutMs = Number(options.timeoutMs ?? config.qa.timeoutMs);
       const failOn = options.failOn ?? config.failOn;

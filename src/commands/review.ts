@@ -40,7 +40,9 @@ export function reviewCommand(): Command {
     .action(async (options: ReviewCommandOptions) => {
       const config = loadConfig(options.config);
       const providerName = options.provider ?? config.provider;
-      const provider = createProvider(providerName, Boolean(options.dryRun));
+      const provider = createProvider(providerName, Boolean(options.dryRun), {
+        openrouter: config.openrouter,
+      });
       const failOn = options.failOn ?? config.failOn;
       const diff = options.dryRun
         ? dryRunDiff()
