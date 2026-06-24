@@ -17,6 +17,8 @@ The first version is a TypeScript CLI with two commands:
 
 PR review is deterministic-first: Revi auto-detects `typecheck` and `lint` scripts from `package.json`, runs them before the model, includes their output in the PR report, and fails CI on required static-analysis failures. OpenRouter is then used through its OpenAI-compatible chat completions API and JSON-schema `response_format` for reasoning over the diff and deterministic evidence.
 
+Revi also builds a bounded context pack before model review. It includes PR metadata, changed files, and configured repository guidance documents, so model findings are grounded in the project’s actual rules instead of raw diff hunks alone.
+
 ## Quick Start
 
 ```bash
@@ -61,6 +63,11 @@ Create `revi.config.json` at the repository root:
   "review": {
     "base": "origin/main",
     "exclude": ["bun.lock", "package-lock.json", "dist/**"],
+    "context": {
+      "enabled": true,
+      "maxBytes": 60000,
+      "documents": ["README.md", "AGENTS.md", "CONTRIBUTING.md", "CODEOWNERS"]
+    },
     "staticAnalysis": {
       "enabled": true,
       "autoDetect": true,

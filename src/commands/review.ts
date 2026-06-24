@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { runReview } from "../agents/review.js";
 import { loadConfig } from "../config.js";
+import { collectContextPack } from "../context-pack.js";
 import { collectDiff, type DiffContext } from "../git.js";
 import { publishGithubOutput } from "../github.js";
 import { createProvider } from "../providers/index.js";
@@ -54,14 +55,22 @@ export function reviewCommand(): Command {
         ? []
         : planStaticAnalysis(config.review.staticAnalysis);
       const staticAnalysis = await runStaticAnalysis(staticAnalysisCommands);
+      const contextPack = collectContextPack({
+        enabled: config.review.context.enabled,
+        base: options.base ?? config.review.base,
+        documents: config.review.context.documents,
+        maxBytes: config.review.context.maxBytes,
+      });
       const result = await runReview({
         provider,
         model: options.model ?? config.model,
         diff,
         staticAnalysis,
+        contextPack,
       });
       const deterministicBlock = hasRequiredStaticFailure(staticAnalysis);
       result.staticAnalysis = staticAnalysis;
+      result.contextPack = contextPack;
       if (deterministicBlock) {
         result.shouldBlock = true;
         result.risk = highestSeverity([result.risk, "high"]);

@@ -67,6 +67,24 @@ export type StaticAnalysisResult = StaticAnalysisCommand & {
   durationMs: number;
 };
 
+export type ContextDocument = {
+  path: string;
+  content: string;
+};
+
+export type ReviewContextPack = {
+  changedFiles: string[];
+  documents: ContextDocument[];
+  pullRequest?:
+    | {
+        title?: string | undefined;
+        body?: string | undefined;
+        url?: string | undefined;
+        labels: string[];
+      }
+    | undefined;
+};
+
 export type ReviewResult = {
   summary: string;
   risk: Severity;
@@ -74,6 +92,7 @@ export type ReviewResult = {
   findings: Finding[];
   testGaps: string[];
   staticAnalysis?: StaticAnalysisResult[] | undefined;
+  contextPack?: ReviewContextPack | undefined;
 };
 
 export type QaResult = {
@@ -94,6 +113,11 @@ export type AppConfig = {
     base?: string | undefined;
     include: string[];
     exclude: string[];
+    context: {
+      enabled: boolean;
+      maxBytes: number;
+      documents: string[];
+    };
     staticAnalysis: {
       enabled: boolean;
       autoDetect: boolean;
